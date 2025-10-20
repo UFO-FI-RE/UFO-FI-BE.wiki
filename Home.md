@@ -50,3 +50,52 @@
 
 ### 3-1. follow 도메인 인터페이스
 
+```java
+//follwer와 following 유저를 찾고, Follow 생성 후 저장
+FollowingCreateRes createFollow(Long followingId, Long followerId);
+
+//followingUserId, follwerUserId를 조건으로 찾고, delete
+FollowerDeleteRes deleteFollower(Long followingId, Long userId);
+
+//userId를 통해 follower와 following을 찾아옴(userId는 followerUserId임)
+FollowersReadRes readFollowers(Long userId);
+
+//userId를 통해 follwer와 following을 찾아옴(userId는 followingUserId임)
+FollowingsReadRes readFollowings(Long userId);
+```
+
+위의 인터페이스를 살펴보면, 조회 조건은 기본적으로 followerUserId, followingUserId로 진행하고 있음을 알 수 있다.
+
+PK를 `{followerUserId, followingUserId}`인 복합 키로 둔다면 어떤 이점이 있을까?
+
+### 3-2. PK와 클러스터링 인덱스
+
+MySQL에서 레코드가 추가되면, 해당 레코드의 PK는 클러스터링 인덱스로 자동 생성된다.
+
+B+Tree 구조로 PK들을 키로 데이터를 찾아간다.
+
+데이터 베이스의 데이터 탐색은 크게 3가지가 있다.
+
+1. 클러스터링 조회 : PK를 통해 클러스터링 인덱스를 조회
+
+2. 세컨더리 인덱스 조회 : 세컨더리 인덱스를 조회하고, 리프 노드에 있는 PK를 추출. 다시 클러스터링 인덱스 조회
+
+3. 풀 테이블 조회 : 세컨더리 인덱스나, PK로 조회하지 않는다면, 풀 테이블 조회를 시작한다.(해시)
+
+1->2->3 순으로 빠르다.
+
+즉, followingUserId와 followerUserId를 복합 PK로 둔다면, 클러스터링 조회가 가능해진다.
+
+다만, 앞 쪽의 컬럼만 탈 수 있기에, 순서 고려도 잘 해줘야한다.
+
+### 3-3. 기본 키의 유일성
+
+이전까지는 UNIQUE 제약 조건을 통해, 중복 레코드를 검사해줬다.
+
+UNIQUE 제약 조건 시 UNIQUE 인덱스를 탐색하여, 중복을 검사한다.
+
+때문에, 성능 상 UNIQUE 인덱스를 최소화 해 주는 것이 좋겠다.
+
+기본 키는 애초에 유일하다.
+
+UNIQUE 제약 조건을 없애, 불필요한 UNIQUE 제약 조건 검증을 줄이고, PK로 검증하기 때문에, 성능 이점을 가져올 수 있겠다.
