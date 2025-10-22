@@ -1,4 +1,4 @@
-# ✨ UFO_FI Backend 개발이야기 모음집입니다
+# ✨ UFO_FI Backend 개발이야기
 
 ---
 
