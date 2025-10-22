@@ -9,11 +9,6 @@
     </ul>
 
 <h1> 🎟️ 소셜 로그인 개편 이야기 </h1>
-    <details>
-        <summary>
-            🤖 토글~
-        </summary>
-        <ul>
-            <li><a href="https://lucas.codesquad.kr/main/">토글 tmp</a></li>
-        </ul>
-    </details>
+    <ul>
+        <li><a href="https://lucas.codesquad.kr/main/"> 🥹 지긋지긋했던 스프링시큐리티..안녕!</a></li>
+    </ul>
