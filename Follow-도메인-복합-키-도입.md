@@ -108,4 +108,69 @@ UNIQUE 제약 조건을 없애, 불필요한 UNIQUE 제약 조건 검증을 줄�
 
 복합 키 컬럼을 객체로써 관리할 수 있게 한다.
 
+```java
+@Entity
+@Table(name = "follows")
+@Getter
+@NoArgsConstructor
+public class Follow implements CompositeKeyEntity<FollowId>{
+    @EmbeddedId
+    private FollowId followId;
 
+    @Transient
+    private boolean isNew;
+
+    @Builder
+    private Follow(FollowId followId) {
+        this.followId = followId;
+        this.isNew = true;
+    }
+
+    public static Follow from(User followingUser, User followerUser) {
+        return Follow.builder()
+                .followId(FollowId.of(followingUser, followerUser))
+                .build();
+    }
+
+    @Override
+    public void markNotNew() {
+        isNew = false;
+    }
+
+    @Override
+    public FollowId getId() {
+        return followId;
+    }
+}
+```
+
+해당 코드는 Follow 엔티티를 나타낸다.
+
+1. CompositeKeyEntity<FollowId>
+
+복합 키 인터페이스를 커스텀 하여 만들어줬다.
+
+```java
+public interface CompositeKeyEntity<T> extends Persistable<T> {
+
+    @PostPersist
+    @PostLoad
+    void markNotNew();
+}
+
+public interface Persistable<ID> {
+
+	@Nullable
+	ID getId();
+
+	boolean isNew();
+}
+```
+
+기본적으로 jpa에서는 "영속화 되었는가?"로 flush 시 persist()와 merge()를 호출하는 것이 나뉜다.
+
+persist()란 비영속 상태의 인스턴스를 영속 상태로 만든다. 즉, 플러시 시점에, INSERT 쿼리를 날린다는 것이다.
+ 
+merge()란 준영속 상태의 인스턴스를 영속 상태로 만든다.
+
+JPA에서는 이를 ID의 유무
