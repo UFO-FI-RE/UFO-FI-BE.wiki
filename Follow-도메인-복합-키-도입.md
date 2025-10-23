@@ -84,7 +84,7 @@ B+Tree 구조로 PK들을 키로 데이터를 찾아간다.
 
 1->2->3 순으로 빠르다.
 
-즉, followingUserId와 followerUserId를 복합 PK로 둔다면, 클러스터링 조회가 가능해진다.
+즉, followingUserId와 followerUserId를 복합 PK로 둔다면, 클러스터링 조회가 가능해진다. 클러스터링 조회가 가능하다면, 성능상 이점이 있다.
 
 다만, 앞 쪽의 컬럼만 탈 수 있기에, 순서 고려도 잘 해줘야한다.
 
